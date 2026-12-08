@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "totemfx",
-  "version": "1.3.0",
+  "version": "1.5.0",
   "name": "TotemFX",
   "description": "Totem-Pop-Chams, Pop-Sounds und Kill-Animation",
   "environment": "client",

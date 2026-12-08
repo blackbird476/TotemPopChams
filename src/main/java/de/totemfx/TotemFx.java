@@ -46,6 +46,13 @@ public class TotemFx implements ClientModInitializer {
         {"Anker leer", "block.respawn_anchor.deplete"},
         {"Warden-Schrei", "entity.warden.sonic_boom"},
         {"Wither", "entity.wither.spawn"},
+        {"Pump-Shotgun", "totemfx:shotgun"},
+        {"Headshot-Ding", "totemfx:headshot"},
+        {"8-Bit-Kill", "totemfx:retro"},
+        {"Bass-Boom", "totemfx:bassboom"},
+        {"Laser", "totemfx:laser"},
+        {"Eigener Sound 1", "totemfx:eigen1"},
+        {"Eigener Sound 2", "totemfx:eigen2"},
     };
     private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("totemfx-v2.txt");
     /** Gegner, die du kürzlich getroffen hast -> Zeitpunkt. */
@@ -54,7 +61,8 @@ public class TotemFx implements ClientModInitializer {
     static final int[] chosen = {1, 16, 24};
     static boolean allSounds = true;
     static boolean chams = true;
-    static boolean killFx = true;
+    static final String[] ANIMS = {"Aus", "Arme ausbreiten", "Hände zum Himmel", "Drehen", "Versinken", "Winken"};
+    static int killAnim = 1;
     private static boolean wasDead = false;
 
     static String soundName(int slot) { return SOUNDS[chosen[slot]][0]; }
@@ -64,7 +72,8 @@ public class TotemFx implements ClientModInitializer {
         chosen[0] = 1;
         chosen[1] = 16;
         chosen[2] = 24;
-        allSounds = chams = killFx = true;
+        allSounds = chams = true;
+        killAnim = 1;
         save();
     }
 
@@ -119,7 +128,7 @@ public class TotemFx implements ClientModInitializer {
         if (packet.getEventId() == 35 && targets.containsKey(p.getUUID())) {
             targets.put(p.getUUID(), System.currentTimeMillis());
             test(0);
-            if (chams) Ghost.spawn(mc.level, p, 0.04, 40);
+            if (chams) Ghost.spawn(mc.level, p, 0.04, 40, 0);
         } else if (packet.getEventId() == 3) {
             kill(p);
         }
@@ -127,7 +136,10 @@ public class TotemFx implements ClientModInitializer {
 
     private static void kill(AbstractClientPlayer p) {
         if (targets.remove(p.getUUID()) == null) return;
-        if (killFx) Ghost.spawn(Minecraft.getInstance().level, p, 0.25, 60);
+        if (killAnim != 0) {
+            double rise = killAnim == 4 ? -0.025 : 0.015;
+            Ghost.spawn(Minecraft.getInstance().level, p, rise, 60, killAnim);
+        }
         test(1);
     }
 
@@ -135,7 +147,7 @@ public class TotemFx implements ClientModInitializer {
         String id = entry[1];
         float pitch = entry.length > 2 ? Float.parseFloat(entry[2]) : 1.0f;
         if (!allSounds || id.isEmpty()) return;
-        SoundEvent sound = SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace(id));
+        SoundEvent sound = SoundEvent.createVariableRangeEvent(Identifier.parse(id));
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, 1.0f));
     }
 
@@ -146,13 +158,13 @@ public class TotemFx implements ClientModInitializer {
             for (int i = 0; i < 3; i++) chosen[i] = Math.clamp(Integer.parseInt(v[i]), 0, SOUNDS.length - 1);
             allSounds = Boolean.parseBoolean(v[3]);
             chams = Boolean.parseBoolean(v[4]);
-            killFx = Boolean.parseBoolean(v[5]);
+            killAnim = Math.clamp(Integer.parseInt(v[5]), 0, ANIMS.length - 1);
         } catch (IOException | NumberFormatException ignored) { }
     }
 
     static void save() {
         try {
-            Files.writeString(CONFIG, chosen[0] + "," + chosen[1] + "," + chosen[2] + "," + allSounds + "," + chams + "," + killFx);
+            Files.writeString(CONFIG, chosen[0] + "," + chosen[1] + "," + chosen[2] + "," + allSounds + "," + chams + "," + killAnim);
         } catch (IOException ignored) { }
     }
 }

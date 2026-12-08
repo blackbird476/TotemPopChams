@@ -7,12 +7,11 @@ import java.util.UUID;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.RemotePlayer;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.entity.player.PlayerSkin;
 
-/** Kleiner, durchsichtiger Geist eines Spielers, die nur auf deinem Client existiert. */
+/** Durchsichtiger Geist eines Spielers, die nur auf deinem Client existiert. */
 public class Ghost extends RemotePlayer {
     private static int nextId = -100000;
     private final PlayerSkin skin;
@@ -20,6 +19,8 @@ public class Ghost extends RemotePlayer {
     /** Alle Geister mit Ablaufzeit. */
     private static final List<Ghost> active = new ArrayList<>();
     private final long expires;
+    /** 0 = keine Pose (Pop), 1-5 = Kill-Animation. */
+    public int anim = 0;
 
     private Ghost(ClientLevel level, AbstractClientPlayer source, double rise, int life) {
         super(level, new GameProfile(UUID.randomUUID(), source.getName().getString()));
@@ -30,13 +31,13 @@ public class Ghost extends RemotePlayer {
         copyPosition(source);
         yBodyRot = yBodyRotO = source.yBodyRot;
         yHeadRot = yHeadRotO = source.yHeadRot;
-        getAttribute(Attributes.SCALE).setBaseValue(0.6);
         noPhysics = true;
         setNoGravity(true);
     }
 
-    public static void spawn(ClientLevel level, AbstractClientPlayer source, double rise, int life) {
+    public static void spawn(ClientLevel level, AbstractClientPlayer source, double rise, int life, int anim) {
         Ghost ghost = new Ghost(level, source, rise, life);
+        ghost.anim = anim;
         active.add(ghost);
         level.addEntity(ghost);
     }
@@ -57,6 +58,12 @@ public class Ghost extends RemotePlayer {
     @Override
     public void tick() {
         setPos(getX(), getY() + rise, getZ());
+        yBodyRotO = yBodyRot;
+        yHeadRotO = yHeadRot;
+        if (anim == 3) { // Drehen
+            yBodyRot += 15;
+            yHeadRot += 15;
+        }
     }
 
     @Override public PlayerSkin getSkin() { return skin; }

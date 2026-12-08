@@ -2,6 +2,6 @@
   "required": true,
   "package": "de.totemfx.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["ClientPacketListenerMixin", "GhostAlphaMixin"],
+  "client": ["ClientPacketListenerMixin", "GhostAlphaMixin", "PlayerModelMixin"],
   "injectors": { "defaultRequire": 1 }
 }

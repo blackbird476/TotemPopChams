@@ -20,7 +20,11 @@ public class ConfigScreen extends Screen {
         soundRow(2, "Mein Tod");
         toggle(3, "Alle Sounds", () -> TotemFx.allSounds, () -> TotemFx.allSounds = !TotemFx.allSounds);
         toggle(4, "Pop-Geist", () -> TotemFx.chams, () -> TotemFx.chams = !TotemFx.chams);
-        toggle(5, "Kill-Animation", () -> TotemFx.killFx, () -> TotemFx.killFx = !TotemFx.killFx);
+        add(5, -100, 200, "Animation: " + TotemFx.ANIMS[TotemFx.killAnim], b -> {
+            TotemFx.killAnim = (TotemFx.killAnim + 1) % TotemFx.ANIMS.length;
+            TotemFx.save();
+            b.setMessage(Component.literal("Animation: " + TotemFx.ANIMS[TotemFx.killAnim]));
+        });
         add(6, -100, 200, "Zurücksetzen", b -> {
             TotemFx.reset();
             rebuildWidgets();

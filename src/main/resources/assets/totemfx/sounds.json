@@ -1,0 +1,37 @@
+{
+  "shotgun": {
+    "sounds": [
+      "totemfx:shotgun"
+    ]
+  },
+  "headshot": {
+    "sounds": [
+      "totemfx:headshot"
+    ]
+  },
+  "retro": {
+    "sounds": [
+      "totemfx:retro"
+    ]
+  },
+  "bassboom": {
+    "sounds": [
+      "totemfx:bassboom"
+    ]
+  },
+  "laser": {
+    "sounds": [
+      "totemfx:laser"
+    ]
+  },
+  "eigen1": {
+    "sounds": [
+      "totemfx:eigen1"
+    ]
+  },
+  "eigen2": {
+    "sounds": [
+      "totemfx:eigen2"
+    ]
+  }
+}
