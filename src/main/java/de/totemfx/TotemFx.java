@@ -61,6 +61,8 @@ public class TotemFx implements ClientModInitializer {
     /** 0 = Pop, 1 = Kill, 2 = eigener Tod. Wert = Eintrag in SOUNDS. */
     static final int[] chosen = {1, 16, 24};
     static boolean allSounds = true;
+    /** Lautstärke 0.0 bis 1.0, gleiche Reihenfolge wie chosen. */
+    static final float[] volume = {1f, 1f, 1f};
     static boolean chams = true;
     static final String[] ANIMS = {"Aus", "Arme ausbreiten", "Hände zum Himmel", "Drehen", "Versinken", "Winken"};
     static int killAnim = 1;
@@ -68,7 +70,7 @@ public class TotemFx implements ClientModInitializer {
     private static boolean wasDead = false;
 
     static String soundName(int slot) { return SOUNDS[chosen[slot]][0]; }
-    static void test(int slot) { play(SOUNDS[chosen[slot]]); }
+    static void test(int slot) { play(SOUNDS[chosen[slot]], volume[slot]); }
 
     static void reset() {
         chosen[0] = 1;
@@ -77,6 +79,7 @@ public class TotemFx implements ClientModInitializer {
         allSounds = chams = true;
         killAnim = 1;
         popAnim = 0;
+        java.util.Arrays.fill(volume, 1f);
         save();
     }
 
@@ -146,12 +149,12 @@ public class TotemFx implements ClientModInitializer {
         test(1);
     }
 
-    private static void play(String[] entry) {
+    private static void play(String[] entry, float loudness) {
         String id = entry[1];
         float pitch = entry.length > 2 ? Float.parseFloat(entry[2]) : 1.0f;
         if (!allSounds || id.isEmpty()) return;
         SoundEvent sound = SoundEvent.createVariableRangeEvent(Identifier.parse(id));
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, 1.0f));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, loudness));
     }
 
     private static void load() {
@@ -163,12 +166,15 @@ public class TotemFx implements ClientModInitializer {
             chams = Boolean.parseBoolean(v[4]);
             killAnim = Math.clamp(Integer.parseInt(v[5]), 0, ANIMS.length - 1);
             if (v.length > 6) popAnim = Math.clamp(Integer.parseInt(v[6]), 0, ANIMS.length - 1);
+            if (v.length > 9) {
+                for (int i = 0; i < 3; i++) volume[i] = Math.clamp(Float.parseFloat(v[7 + i]), 0f, 1f);
+            }
         } catch (IOException | NumberFormatException ignored) { }
     }
 
     static void save() {
         try {
-            Files.writeString(CONFIG, chosen[0] + "," + chosen[1] + "," + chosen[2] + "," + allSounds + "," + chams + "," + killAnim + "," + popAnim);
+            Files.writeString(CONFIG, chosen[0] + "," + chosen[1] + "," + chosen[2] + "," + allSounds + "," + chams + "," + killAnim + "," + popAnim + "," + volume[0] + "," + volume[1] + "," + volume[2]);
         } catch (IOException ignored) { }
     }
 }

@@ -1,6 +1,7 @@
 package de.totemfx;
 
 import java.util.function.BooleanSupplier;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -38,9 +39,10 @@ public class ConfigScreen extends Screen {
     }
 
     private void soundRow(int slot, String label) {
-        Button name = add(slot, -76, 152, label + ": " + TotemFx.soundName(slot), b -> TotemFx.test(slot));
-        add(slot, -100, 20, "<", b -> change(slot, -1, label, name));
-        add(slot, 80, 20, ">", b -> change(slot, 1, label, name));
+        Button name = add(slot, -132, 162, label + ": " + TotemFx.soundName(slot), b -> TotemFx.test(slot));
+        add(slot, -154, 20, "<", b -> change(slot, -1, label, name));
+        add(slot, 32, 20, ">", b -> change(slot, 1, label, name));
+        addRenderableWidget(new VolumeSlider(width / 2 + 56, rowY(slot), slot));
     }
 
     private void change(int slot, int step, String label, Button name) {
@@ -58,7 +60,30 @@ public class ConfigScreen extends Screen {
 
     private Button add(int row, int x, int w, String label, Button.OnPress action) {
         return addRenderableWidget(Button.builder(Component.literal(label), action)
-            .bounds(width / 2 + x, Math.max(4, height / 2 - 108) + row * 24, w, 20).build());
+            .bounds(width / 2 + x, rowY(row), w, 20).build());
+    }
+
+    private int rowY(int row) { return Math.max(4, height / 2 - 108) + row * 24; }
+
+    private static class VolumeSlider extends AbstractSliderButton {
+        private final int slot;
+
+        VolumeSlider(int x, int y, int slot) {
+            super(x, y, 98, 20, Component.empty(), TotemFx.volume[slot]);
+            this.slot = slot;
+            updateMessage();
+        }
+
+        @Override
+        protected void updateMessage() {
+            setMessage(Component.literal("Laut: " + Math.round(value * 100) + " %"));
+        }
+
+        @Override
+        protected void applyValue() {
+            TotemFx.volume[slot] = (float) value;
+            TotemFx.save();
+        }
     }
 
     private static String onOff(boolean value) { return value ? "An" : "Aus"; }
