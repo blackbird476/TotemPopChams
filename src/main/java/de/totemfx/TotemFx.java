@@ -8,13 +8,11 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
@@ -23,25 +21,45 @@ import net.minecraft.world.entity.player.Player;
 
 public class TotemFx implements ClientModInitializer {
     private static final String[][] SOUNDS = {
+        {"Aus", ""},
         {"Rakete", "entity.firework_rocket.launch"},
+        {"Feuerwerk", "entity.firework_rocket.large_blast"},
+        {"Donner", "entity.lightning_bolt.thunder"},
+        {"Explosion", "entity.generic.explode"},
         {"Amboss", "block.anvil.land"},
         {"Level-Up", "entity.player.levelup"},
+        {"Erfolg", "ui.toast.challenge_complete"},
+        {"XP-Pling", "entity.experience_orb.pickup"},
+        {"Treffer-Ding", "entity.arrow.hit_player"},
+        {"Noten-Pling", "block.note_block.pling"},
+        {"Amethyst", "block.amethyst_block.chime"},
         {"Glocke", "block.bell.use"},
+        {"Beacon aus", "block.beacon.deactivate"},
         {"Wither", "entity.wither.spawn"},
+        {"Drache", "entity.ender_dragon.growl"},
+        {"Warden-Schrei", "entity.warden.sonic_boom"},
+        {"Ghast", "entity.ghast.scream"},
+        {"Wächter-Fluch", "entity.elder_guardian.curse"},
+        {"Dorfbewohner", "entity.villager.no"},
+        {"Schrei-Ziege", "entity.goat.screaming.ambient"},
+        {"Katze", "entity.cat.ambient"},
     };
     private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("totemfx.txt");
     /** Gegner, die du kürzlich getroffen hast -> Zeitpunkt. */
     private static final Map<UUID, Long> targets = new HashMap<>();
-    private static int selected = 0;
+    /** 0 = Pop, 1 = Kill, 2 = eigener Tod. Wert = Eintrag in SOUNDS. */
+    static final int[] chosen = {1, 3, 14};
+    static boolean allSounds = true;
     static boolean chams = true;
     static boolean killFx = true;
+    private static boolean wasDead = false;
 
-    static String soundName() { return SOUNDS[selected][0]; }
-    static void test() { play(SOUNDS[selected][1]); }
-    static void nextSound() {
-        selected = (selected + 1) % SOUNDS.length;
+    static String soundName(int slot) { return SOUNDS[chosen[slot]][0]; }
+    static void test(int slot) { play(SOUNDS[chosen[slot]][1]); }
+    static void change(int slot, int step) {
+        chosen[slot] = Math.floorMod(chosen[slot] + step, SOUNDS.length);
         save();
-        test();
+        test(slot);
     }
 
     @Override
@@ -63,25 +81,15 @@ public class TotemFx implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.level == null) { targets.clear(); return; }
+            boolean dead = mc.player != null && mc.player.isDeadOrDying();
+            if (dead && !wasDead) test(2);
+            wasDead = dead;
             targets.values().removeIf(t -> System.currentTimeMillis() - t > 8000);
             for (AbstractClientPlayer p : java.util.List.copyOf(mc.level.players())) {
                 if (p.isDeadOrDying()) kill(p);
             }
         });
 
-        ClientSendMessageEvents.ALLOW_CHAT.register(message -> {
-            if (!message.startsWith(".tfx")) return true;
-            String arg = message.substring(4).trim();
-            if (arg.matches("[1-5]")) {
-                selected = Integer.parseInt(arg) - 1;
-                save();
-                play(SOUNDS[selected][1]);
-                say("Pop-Sound: " + SOUNDS[selected][0]);
-            } else {
-                say(".tfx 1 Rakete, 2 Amboss, 3 Level-Up, 4 Glocke, 5 Wither");
-            }
-            return false;
-        });
     }
 
     public static void onEntityEvent(ClientboundEntityEventPacket packet) {
@@ -90,41 +98,39 @@ public class TotemFx implements ClientModInitializer {
         if (!(packet.getEntity(mc.level) instanceof AbstractClientPlayer p) || p == mc.player) return;
         if (packet.getEventId() == 35 && targets.containsKey(p.getUUID())) {
             targets.put(p.getUUID(), System.currentTimeMillis());
-            play(SOUNDS[selected][1]);
-            if (chams) Ghost.spawn(mc.level, p, 0.0, 30);
+            test(0);
+            if (chams) Ghost.spawn(mc.level, p, 0.04, 40);
         } else if (packet.getEventId() == 3) {
             kill(p);
         }
     }
 
     private static void kill(AbstractClientPlayer p) {
-        if (targets.remove(p.getUUID()) == null || !killFx) return;
-        Ghost.spawn(Minecraft.getInstance().level, p, 0.35, 50);
-        play("entity.firework_rocket.large_blast");
-        play("entity.lightning_bolt.thunder");
+        if (targets.remove(p.getUUID()) == null) return;
+        if (killFx) Ghost.spawn(Minecraft.getInstance().level, p, 0.25, 60);
+        test(1);
     }
 
     private static void play(String id) {
+        if (!allSounds || id.isEmpty()) return;
         SoundEvent sound = SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace(id));
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, 1.0f, 1.0f));
-    }
-
-    private static void say(String text) {
-        Minecraft.getInstance().player.sendSystemMessage(Component.literal("[TotemFX] " + text));
     }
 
     private static void load() {
         try {
             String[] v = Files.readString(CONFIG).trim().split(",");
-            selected = Math.clamp(Integer.parseInt(v[0]), 0, 4);
-            if (v.length == 3) {
-                chams = Boolean.parseBoolean(v[1]);
-                killFx = Boolean.parseBoolean(v[2]);
-            }
+            if (v.length != 6) return;
+            for (int i = 0; i < 3; i++) chosen[i] = Math.clamp(Integer.parseInt(v[i]), 0, SOUNDS.length - 1);
+            allSounds = Boolean.parseBoolean(v[3]);
+            chams = Boolean.parseBoolean(v[4]);
+            killFx = Boolean.parseBoolean(v[5]);
         } catch (IOException | NumberFormatException ignored) { }
     }
 
     static void save() {
-        try { Files.writeString(CONFIG, selected + "," + chams + "," + killFx); } catch (IOException ignored) { }
+        try {
+            Files.writeString(CONFIG, chosen[0] + "," + chosen[1] + "," + chosen[2] + "," + allSounds + "," + chams + "," + killFx);
+        } catch (IOException ignored) { }
     }
 }

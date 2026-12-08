@@ -1,5 +1,6 @@
 package de.totemfx;
 
+import java.util.function.BooleanSupplier;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -14,27 +15,37 @@ public class ConfigScreen extends Screen {
 
     @Override
     protected void init() {
-        add(0, "Pop-Sound: " + TotemFx.soundName(), b -> {
-            TotemFx.nextSound();
-            b.setMessage(Component.literal("Pop-Sound: " + TotemFx.soundName()));
-        });
-        add(1, "Sound testen", b -> TotemFx.test());
-        add(2, "Pop-Chams: " + onOff(TotemFx.chams), b -> {
-            TotemFx.chams = !TotemFx.chams;
-            TotemFx.save();
-            b.setMessage(Component.literal("Pop-Chams: " + onOff(TotemFx.chams)));
-        });
-        add(3, "Kill-Animation: " + onOff(TotemFx.killFx), b -> {
-            TotemFx.killFx = !TotemFx.killFx;
-            TotemFx.save();
-            b.setMessage(Component.literal("Kill-Animation: " + onOff(TotemFx.killFx)));
-        });
-        add(5, "Fertig", b -> onClose());
+        soundRow(0, "Pop");
+        soundRow(1, "Kill");
+        soundRow(2, "Mein Tod");
+        toggle(3, "Alle Sounds", () -> TotemFx.allSounds, () -> TotemFx.allSounds = !TotemFx.allSounds);
+        toggle(4, "Pop-Geist", () -> TotemFx.chams, () -> TotemFx.chams = !TotemFx.chams);
+        toggle(5, "Kill-Animation", () -> TotemFx.killFx, () -> TotemFx.killFx = !TotemFx.killFx);
+        add(6, -100, 200, "Fertig", b -> onClose());
     }
 
-    private void add(int row, String label, Button.OnPress action) {
-        addRenderableWidget(Button.builder(Component.literal(label), action)
-            .bounds(width / 2 - 100, height / 4 + row * 24, 200, 20).build());
+    private void soundRow(int slot, String label) {
+        Button name = add(slot, -76, 152, label + ": " + TotemFx.soundName(slot), b -> TotemFx.test(slot));
+        add(slot, -100, 20, "<", b -> change(slot, -1, label, name));
+        add(slot, 80, 20, ">", b -> change(slot, 1, label, name));
+    }
+
+    private void change(int slot, int step, String label, Button name) {
+        TotemFx.change(slot, step);
+        name.setMessage(Component.literal(label + ": " + TotemFx.soundName(slot)));
+    }
+
+    private void toggle(int row, String label, BooleanSupplier get, Runnable flip) {
+        add(row, -100, 200, label + ": " + onOff(get.getAsBoolean()), b -> {
+            flip.run();
+            TotemFx.save();
+            b.setMessage(Component.literal(label + ": " + onOff(get.getAsBoolean())));
+        });
+    }
+
+    private Button add(int row, int x, int w, String label, Button.OnPress action) {
+        return addRenderableWidget(Button.builder(Component.literal(label), action)
+            .bounds(width / 2 + x, height / 6 + row * 24, w, 20).build());
     }
 
     private static String onOff(boolean value) { return value ? "An" : "Aus"; }

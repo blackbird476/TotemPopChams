@@ -5,9 +5,12 @@ import java.util.UUID;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.entity.player.PlayerSkin;
 
-/** Leuchtende Kopie eines Spielers, die nur auf deinem Client existiert. */
+/** Kleiner, durchsichtiger Geist eines Spielers, die nur auf deinem Client existiert. */
 public class Ghost extends RemotePlayer {
     private static int nextId = -100000;
     private final PlayerSkin skin;
@@ -23,6 +26,7 @@ public class Ghost extends RemotePlayer {
         copyPosition(source);
         yBodyRot = yBodyRotO = source.yBodyRot;
         yHeadRot = yHeadRotO = source.yHeadRot;
+        getAttribute(Attributes.SCALE).setBaseValue(0.6);
         noPhysics = true;
         setNoGravity(true);
     }
@@ -38,7 +42,10 @@ public class Ghost extends RemotePlayer {
     }
 
     @Override public PlayerSkin getSkin() { return skin; }
-    @Override public boolean isCurrentlyGlowing() { return true; }
+    // Unsichtbar, aber für dich sichtbar = durchsichtig gezeichnet
+    @Override public boolean isInvisible() { return true; }
+    @Override public boolean isInvisibleTo(Player viewer) { return false; }
+    @Override public boolean isModelPartShown(PlayerModelPart part) { return true; }
     @Override public boolean isPickable() { return false; }
     @Override public boolean isPushable() { return false; }
 }
