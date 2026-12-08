@@ -54,6 +54,7 @@ public class TotemFx implements ClientModInitializer {
         {"Eigener Sound 1", "totemfx:eigen1"},
         {"Eigener Sound 2", "totemfx:eigen2"},
         {"Totem (Resourcepack)", "item.totem.use"},
+        {"Stelifox-Shotgun", "totemfx:stelifox"},
     };
     private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("totemfx-v2.txt");
     /** Gegner, die du kürzlich getroffen hast -> Zeitpunkt. */

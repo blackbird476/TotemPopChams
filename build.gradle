@@ -1,15 +1,28 @@
 plugins { id 'net.fabricmc.fabric-loom' version '1.17-SNAPSHOT' }
 
-version = '1.7.0'
+// Zielversion: gradle build -Pmc=26.2 (ohne Angabe 26.3)
+def mc = findProperty('mc') ?: '26.3'
+def deps = [
+    '26.3': [api: '0.160.5+26.3', menu: '21.0.1'],
+    '26.2': [api: '0.160.0+26.2', menu: '20.0.3'],
+][mc]
+
+version = "1.8.0+${mc}"
 group = 'de.totemfx'
 
 repositories { maven { url = 'https://maven.terraformersmc.com/' } }
 
 dependencies {
-    compileOnly 'com.terraformersmc:modmenu:21.0.1'
-    minecraft 'com.mojang:minecraft:26.3'
+    compileOnly "com.terraformersmc:modmenu:${deps.menu}"
+    minecraft "com.mojang:minecraft:${mc}"
     implementation 'net.fabricmc:fabric-loader:0.19.5'
-    implementation 'net.fabricmc.fabric-api:fabric-api:0.160.5+26.3'
+    implementation "net.fabricmc.fabric-api:fabric-api:${deps.api}"
+}
+
+processResources {
+    def values = [mc: mc, ver: project.version.toString()]
+    inputs.properties(values)
+    filesMatching('fabric.mod.json') { expand(values) }
 }
 
 tasks.withType(JavaCompile).configureEach { options.release = 25 }

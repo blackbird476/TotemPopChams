@@ -33,5 +33,10 @@
     "sounds": [
       "totemfx:eigen2"
     ]
+  },
+  "stelifox": {
+    "sounds": [
+      "totemfx:stelifox"
+    ]
   }
 }

@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "id": "totemfx",
-  "version": "1.7.0",
+  "version": "${ver}",
   "name": "TotemFX",
   "description": "Totem-Pop-Chams, Pop-Sounds und Kill-Animation",
   "environment": "client",
   "entrypoints": { "client": ["de.totemfx.TotemFx"], "modmenu": ["de.totemfx.ModMenuIntegration"] },
   "mixins": ["totemfx.mixins.json"],
-  "depends": { "minecraft": "~26.3", "fabricloader": ">=0.19.5", "fabric-api": "*", "java": ">=25" }
+  "depends": { "minecraft": "~${mc}", "fabricloader": ">=0.19.5", "fabric-api": "*", "java": ">=25" }
 }
