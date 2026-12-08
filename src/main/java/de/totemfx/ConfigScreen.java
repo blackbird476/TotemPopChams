@@ -21,7 +21,11 @@ public class ConfigScreen extends Screen {
         toggle(3, "Alle Sounds", () -> TotemFx.allSounds, () -> TotemFx.allSounds = !TotemFx.allSounds);
         toggle(4, "Pop-Geist", () -> TotemFx.chams, () -> TotemFx.chams = !TotemFx.chams);
         toggle(5, "Kill-Animation", () -> TotemFx.killFx, () -> TotemFx.killFx = !TotemFx.killFx);
-        add(6, -100, 200, "Fertig", b -> onClose());
+        add(6, -100, 200, "Zurücksetzen", b -> {
+            TotemFx.reset();
+            rebuildWidgets();
+        });
+        add(7, -100, 200, "Fertig", b -> onClose());
     }
 
     private void soundRow(int slot, String label) {

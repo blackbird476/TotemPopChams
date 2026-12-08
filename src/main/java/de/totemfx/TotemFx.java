@@ -43,6 +43,18 @@ public class TotemFx implements ClientModInitializer {
         {"Dorfbewohner", "entity.villager.no"},
         {"Schrei-Ziege", "entity.goat.screaming.ambient"},
         {"Katze", "entity.cat.ambient"},
+        {"Mace-Schlag", "item.mace.smash_ground_heavy"},
+        {"Dreizack-Blitz", "item.trident.thunder"},
+        {"Windstoß", "entity.breeze.wind_burst"},
+        {"Enderman-TP", "entity.enderman.teleport"},
+        {"Glasbruch", "block.glass.break"},
+        {"End-Portal", "block.end_portal.spawn"},
+        {"Heilung", "entity.zombie_villager.cure"},
+        {"Magie", "entity.evoker.prepare_summon"},
+        {"Ding hoch", "entity.arrow.hit_player", "1.8"},
+        {"Pling hoch", "block.note_block.pling", "2.0"},
+        {"Amboss tief", "block.anvil.land", "0.6"},
+        {"Schwein", "entity.pig.death"},
     };
     private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("totemfx.txt");
     /** Gegner, die du kürzlich getroffen hast -> Zeitpunkt. */
@@ -55,7 +67,23 @@ public class TotemFx implements ClientModInitializer {
     private static boolean wasDead = false;
 
     static String soundName(int slot) { return SOUNDS[chosen[slot]][0]; }
-    static void test(int slot) { play(SOUNDS[chosen[slot]][1]); }
+    static void test(int slot) { play(SOUNDS[chosen[slot]]); }
+
+    static void reset() {
+        chosen[0] = 1;
+        chosen[1] = 3;
+        chosen[2] = 14;
+        allSounds = chams = killFx = true;
+        save();
+    }
+
+    /** Wahr, wenn die Mod bei diesem Pop ihren eigenen Sound spielt. */
+    public static boolean replacesTotemSound(ClientboundEntityEventPacket packet) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!allSounds || chosen[0] == 0 || mc.level == null) return false;
+        return packet.getEntity(mc.level) instanceof AbstractClientPlayer p
+            && p != mc.player && targets.containsKey(p.getUUID());
+    }
     static void change(int slot, int step) {
         chosen[slot] = Math.floorMod(chosen[slot] + step, SOUNDS.length);
         save();
@@ -111,10 +139,12 @@ public class TotemFx implements ClientModInitializer {
         test(1);
     }
 
-    private static void play(String id) {
+    private static void play(String[] entry) {
+        String id = entry[1];
+        float pitch = entry.length > 2 ? Float.parseFloat(entry[2]) : 1.0f;
         if (!allSounds || id.isEmpty()) return;
         SoundEvent sound = SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace(id));
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, 1.0f, 1.0f));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, 1.0f));
     }
 
     private static void load() {
