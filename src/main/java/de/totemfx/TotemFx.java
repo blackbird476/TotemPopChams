@@ -53,6 +53,7 @@ public class TotemFx implements ClientModInitializer {
         {"Laser", "totemfx:laser"},
         {"Eigener Sound 1", "totemfx:eigen1"},
         {"Eigener Sound 2", "totemfx:eigen2"},
+        {"Totem (Resourcepack)", "item.totem.use"},
     };
     private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("totemfx-v2.txt");
     /** Gegner, die du kürzlich getroffen hast -> Zeitpunkt. */
@@ -63,6 +64,7 @@ public class TotemFx implements ClientModInitializer {
     static boolean chams = true;
     static final String[] ANIMS = {"Aus", "Arme ausbreiten", "Hände zum Himmel", "Drehen", "Versinken", "Winken"};
     static int killAnim = 1;
+    static int popAnim = 0;
     private static boolean wasDead = false;
 
     static String soundName(int slot) { return SOUNDS[chosen[slot]][0]; }
@@ -74,6 +76,7 @@ public class TotemFx implements ClientModInitializer {
         chosen[2] = 24;
         allSounds = chams = true;
         killAnim = 1;
+        popAnim = 0;
         save();
     }
 
@@ -128,7 +131,7 @@ public class TotemFx implements ClientModInitializer {
         if (packet.getEventId() == 35 && targets.containsKey(p.getUUID())) {
             targets.put(p.getUUID(), System.currentTimeMillis());
             test(0);
-            if (chams) Ghost.spawn(mc.level, p, 0.04, 40, 0);
+            if (chams) Ghost.spawn(mc.level, p, popAnim == 4 ? -0.025 : 0.04, 40, popAnim);
         } else if (packet.getEventId() == 3) {
             kill(p);
         }
@@ -154,17 +157,18 @@ public class TotemFx implements ClientModInitializer {
     private static void load() {
         try {
             String[] v = Files.readString(CONFIG).trim().split(",");
-            if (v.length != 6) return;
+            if (v.length < 6) return;
             for (int i = 0; i < 3; i++) chosen[i] = Math.clamp(Integer.parseInt(v[i]), 0, SOUNDS.length - 1);
             allSounds = Boolean.parseBoolean(v[3]);
             chams = Boolean.parseBoolean(v[4]);
             killAnim = Math.clamp(Integer.parseInt(v[5]), 0, ANIMS.length - 1);
+            if (v.length > 6) popAnim = Math.clamp(Integer.parseInt(v[6]), 0, ANIMS.length - 1);
         } catch (IOException | NumberFormatException ignored) { }
     }
 
     static void save() {
         try {
-            Files.writeString(CONFIG, chosen[0] + "," + chosen[1] + "," + chosen[2] + "," + allSounds + "," + chams + "," + killAnim);
+            Files.writeString(CONFIG, chosen[0] + "," + chosen[1] + "," + chosen[2] + "," + allSounds + "," + chams + "," + killAnim + "," + popAnim);
         } catch (IOException ignored) { }
     }
 }

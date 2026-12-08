@@ -20,16 +20,21 @@ public class ConfigScreen extends Screen {
         soundRow(2, "Mein Tod");
         toggle(3, "Alle Sounds", () -> TotemFx.allSounds, () -> TotemFx.allSounds = !TotemFx.allSounds);
         toggle(4, "Pop-Geist", () -> TotemFx.chams, () -> TotemFx.chams = !TotemFx.chams);
-        add(5, -100, 200, "Animation: " + TotemFx.ANIMS[TotemFx.killAnim], b -> {
+        add(5, -100, 200, "Kill-Animation: " + TotemFx.ANIMS[TotemFx.killAnim], b -> {
             TotemFx.killAnim = (TotemFx.killAnim + 1) % TotemFx.ANIMS.length;
             TotemFx.save();
-            b.setMessage(Component.literal("Animation: " + TotemFx.ANIMS[TotemFx.killAnim]));
+            b.setMessage(Component.literal("Kill-Animation: " + TotemFx.ANIMS[TotemFx.killAnim]));
         });
-        add(6, -100, 200, "Zurücksetzen", b -> {
+        add(6, -100, 200, "Pop-Animation: " + TotemFx.ANIMS[TotemFx.popAnim], b -> {
+            TotemFx.popAnim = (TotemFx.popAnim + 1) % TotemFx.ANIMS.length;
+            TotemFx.save();
+            b.setMessage(Component.literal("Pop-Animation: " + TotemFx.ANIMS[TotemFx.popAnim]));
+        });
+        add(7, -100, 200, "Zurücksetzen", b -> {
             TotemFx.reset();
             rebuildWidgets();
         });
-        add(7, -100, 200, "Fertig", b -> onClose());
+        add(8, -100, 200, "Fertig", b -> onClose());
     }
 
     private void soundRow(int slot, String label) {
@@ -53,7 +58,7 @@ public class ConfigScreen extends Screen {
 
     private Button add(int row, int x, int w, String label, Button.OnPress action) {
         return addRenderableWidget(Button.builder(Component.literal(label), action)
-            .bounds(width / 2 + x, height / 6 + row * 24, w, 20).build());
+            .bounds(width / 2 + x, Math.max(4, height / 2 - 108) + row * 24, w, 20).build());
     }
 
     private static String onOff(boolean value) { return value ? "An" : "Aus"; }
