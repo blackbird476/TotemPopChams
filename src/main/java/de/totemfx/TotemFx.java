@@ -22,45 +22,36 @@ import net.minecraft.world.entity.player.Player;
 public class TotemFx implements ClientModInitializer {
     private static final String[][] SOUNDS = {
         {"Aus", ""},
-        {"Rakete", "entity.firework_rocket.launch"},
-        {"Feuerwerk", "entity.firework_rocket.large_blast"},
-        {"Donner", "entity.lightning_bolt.thunder"},
-        {"Explosion", "entity.generic.explode"},
-        {"Amboss", "block.anvil.land"},
+        {"Ding hoch", "entity.arrow.hit_player", "1.8"},
+        {"Treffer-Ding", "entity.arrow.hit_player"},
+        {"XP-Pling", "entity.experience_orb.pickup"},
+        {"Pling hoch", "block.note_block.pling", "2.0"},
         {"Level-Up", "entity.player.levelup"},
         {"Erfolg", "ui.toast.challenge_complete"},
-        {"XP-Pling", "entity.experience_orb.pickup"},
-        {"Treffer-Ding", "entity.arrow.hit_player"},
-        {"Noten-Pling", "block.note_block.pling"},
-        {"Amethyst", "block.amethyst_block.chime"},
-        {"Glocke", "block.bell.use"},
-        {"Beacon aus", "block.beacon.deactivate"},
-        {"Wither", "entity.wither.spawn"},
-        {"Drache", "entity.ender_dragon.growl"},
-        {"Warden-Schrei", "entity.warden.sonic_boom"},
-        {"Ghast", "entity.ghast.scream"},
-        {"Wächter-Fluch", "entity.elder_guardian.curse"},
-        {"Dorfbewohner", "entity.villager.no"},
-        {"Schrei-Ziege", "entity.goat.screaming.ambient"},
-        {"Katze", "entity.cat.ambient"},
+        {"Kritischer Treffer", "entity.player.attack.crit"},
+        {"Schild bricht", "item.shield.break"},
+        {"Glasbruch", "block.glass.break"},
+        {"Amboss", "block.anvil.land"},
         {"Mace-Schlag", "item.mace.smash_ground_heavy"},
+        {"Rakete", "entity.firework_rocket.launch"},
+        {"Feuerwerk", "entity.firework_rocket.large_blast"},
+        {"Funkeln", "entity.firework_rocket.twinkle"},
+        {"Explosion", "entity.generic.explode"},
+        {"Donner", "entity.lightning_bolt.thunder"},
         {"Dreizack-Blitz", "item.trident.thunder"},
         {"Windstoß", "entity.breeze.wind_burst"},
         {"Enderman-TP", "entity.enderman.teleport"},
-        {"Glasbruch", "block.glass.break"},
-        {"End-Portal", "block.end_portal.spawn"},
-        {"Heilung", "entity.zombie_villager.cure"},
-        {"Magie", "entity.evoker.prepare_summon"},
-        {"Ding hoch", "entity.arrow.hit_player", "1.8"},
-        {"Pling hoch", "block.note_block.pling", "2.0"},
-        {"Amboss tief", "block.anvil.land", "0.6"},
-        {"Schwein", "entity.pig.death"},
+        {"Amethyst", "block.amethyst_block.chime"},
+        {"Glocke", "block.bell.use"},
+        {"Anker leer", "block.respawn_anchor.deplete"},
+        {"Warden-Schrei", "entity.warden.sonic_boom"},
+        {"Wither", "entity.wither.spawn"},
     };
-    private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("totemfx.txt");
+    private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("totemfx-v2.txt");
     /** Gegner, die du kürzlich getroffen hast -> Zeitpunkt. */
     private static final Map<UUID, Long> targets = new HashMap<>();
     /** 0 = Pop, 1 = Kill, 2 = eigener Tod. Wert = Eintrag in SOUNDS. */
-    static final int[] chosen = {1, 3, 14};
+    static final int[] chosen = {1, 16, 24};
     static boolean allSounds = true;
     static boolean chams = true;
     static boolean killFx = true;
@@ -71,8 +62,8 @@ public class TotemFx implements ClientModInitializer {
 
     static void reset() {
         chosen[0] = 1;
-        chosen[1] = 3;
-        chosen[2] = 14;
+        chosen[1] = 16;
+        chosen[2] = 24;
         allSounds = chams = killFx = true;
         save();
     }
@@ -108,6 +99,7 @@ public class TotemFx implements ClientModInitializer {
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            Ghost.removeExpired();
             if (mc.level == null) { targets.clear(); return; }
             boolean dead = mc.player != null && mc.player.isDeadOrDying();
             if (dead && !wasDead) test(2);

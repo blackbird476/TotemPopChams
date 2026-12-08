@@ -1,6 +1,8 @@
 package de.totemfx;
 
 import com.mojang.authlib.GameProfile;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -15,13 +17,15 @@ public class Ghost extends RemotePlayer {
     private static int nextId = -100000;
     private final PlayerSkin skin;
     private final double rise;
-    private int life;
+    /** Alle Geister mit Ablaufzeit. */
+    private static final List<Ghost> active = new ArrayList<>();
+    private final long expires;
 
     private Ghost(ClientLevel level, AbstractClientPlayer source, double rise, int life) {
         super(level, new GameProfile(UUID.randomUUID(), source.getName().getString()));
         this.skin = source.getSkin();
         this.rise = rise;
-        this.life = life;
+        this.expires = System.currentTimeMillis() + life * 50L;
         setId(nextId--);
         copyPosition(source);
         yBodyRot = yBodyRotO = source.yBodyRot;
@@ -32,12 +36,26 @@ public class Ghost extends RemotePlayer {
     }
 
     public static void spawn(ClientLevel level, AbstractClientPlayer source, double rise, int life) {
-        level.addEntity(new Ghost(level, source, rise, life));
+        Ghost ghost = new Ghost(level, source, rise, life);
+        active.add(ghost);
+        level.addEntity(ghost);
+    }
+
+    /**
+     * Läuft unabhängig vom Tick des Geists: Manche Mods (z. B. Entity Culling)
+     * ticken Figuren nicht, die man gerade nicht sieht.
+     */
+    static void removeExpired() {
+        long now = System.currentTimeMillis();
+        active.removeIf(ghost -> {
+            if (now < ghost.expires) return false;
+            ghost.discard();
+            return true;
+        });
     }
 
     @Override
     public void tick() {
-        if (--life <= 0) { discard(); return; }
         setPos(getX(), getY() + rise, getZ());
     }
 
